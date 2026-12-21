@@ -1,0 +1,29 @@
+{
+  "siteName": "TakeHomeCalc",
+  "tagline": "2026 Platform Fee & Reverse-Pricing Reference",
+  "baseUrl": "https://ali99.top",
+  "adsenseClientId": "ca-pub-2027920207799256",
+  "affiliateLinks": {
+    "wise": {
+      "label": "Wise Business",
+      "url": "https://wise.com/business/",
+      "note": "Receive payouts in local currencies at mid-market FX rates instead of paying 1% to 3% conversion spreads."
+    },
+    "paddle": {
+      "label": "Paddle",
+      "url": "https://www.paddle.com/",
+      "note": "Merchant of Record at a flat 5.0% + $0.50 covering international cards, PayPal, and global VAT/sales tax remittance."
+    },
+    "polar": {
+      "label": "Polar.sh",
+      "url": "https://polar.sh/",
+      "note": "Merchant of Record starting at 4.0% + $0.40 for SaaS, APIs, and digital downloads (+1.5% on international cards)."
+    },
+    "shopify": {
+      "label": "Shopify",
+      "url": "https://www.shopify.com/",
+      "note": "Run a standalone store when marketplace commissions (6.5% to 30%) outweigh built-in discovery traffic."
+    }
+  },
+  "productUrl": "https://ko-fi.com/s/c43681f47a"
+}

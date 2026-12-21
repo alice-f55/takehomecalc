@@ -1,0 +1,21 @@
+{
+  "name": "takehomecalc",
+  "version": "1.0.0",
+  "description": "Free 2026 platform fee and take-home revenue calculator for creators, SaaS founders, and freelancers.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "verify": "node verify.mjs",
+    "serve": "node serve.mjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "devDependencies": {
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/ibm-plex-sans": "^5.3.1",
+    "@fontsource/newsreader": "^5.3.1",
+    "esbuild": "^0.28.2"
+  }
+}
