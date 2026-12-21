@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About &amp; Fee Methodology | TakeHomeCalc</title>
+  <meta name="description" content="How TakeHomeCalc models 2026 platform fees, Merchant of Record tax trade-offs, cent-level rounding, and reverse-pricing equations.">
+  <link rel="canonical" href="https://ali99.top/about/">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="TakeHomeCalc">
+  <meta property="og:title" content="About &amp; Fee Methodology | TakeHomeCalc">
+  <meta property="og:description" content="How TakeHomeCalc models 2026 platform fees, Merchant of Record tax trade-offs, cent-level rounding, and reverse-pricing equations.">
+  <meta property="og:url" content="https://ali99.top/about/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="About &amp; Fee Methodology | TakeHomeCalc">
+  <meta name="twitter:description" content="How TakeHomeCalc models 2026 platform fees, Merchant of Record tax trade-offs, cent-level rounding, and reverse-pricing equations.">
+  <link rel="stylesheet" href="/assets/styles.ee8059a5.css">
+  <script>(function(){try{var s=localStorage.getItem('takehomecalc-theme'),d=s?s==='dark':window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches;document.documentElement.dataset.theme=d?'dark':'light';}catch(e){}})();</script>
+  <meta name="google-adsense-account" content="ca-pub-2027920207799256">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2027920207799256" crossorigin="anonymous"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"About & Fee Methodology | TakeHomeCalc","url":"https://ali99.top/about/","description":"How TakeHomeCalc models 2026 platform fees, Merchant of Record tax trade-offs, cent-level rounding, and reverse-pricing equations.","applicationCategory":"FinanceApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"TakeHomeCalc","url":"https://ali99.top/"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How often are fee schedules verified?","acceptedAnswer":{"@type":"Answer","text":"All 9 platform schedules are checked against official 2026 pricing documentation (last verified Dec 2026), including platform status changes such as Lemon Squeezy's March 31, 2027 wind-down."}},{"@type":"Question","name":"How accurate is the Reverse Pricing solver?","acceptedAnswer":{"@type":"Answer","text":"TakeHomeCalc solves the algebraic gross-up equation and checks surrounding one-cent increments so the forward-rounded net payout lands within $0.00 to $0.02 of your target."}}]}]}</script>
+</head>
+<body data-page="about" >
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" fill="none">
+  <rect width="32" height="32" rx="4" fill="#164e35"/>
+  <path d="M6.5 9.5H25.5" stroke="#f7f4ee" stroke-width="2" stroke-linecap="square"/>
+  <path d="M15.5 9.5V24.5" stroke="#f7f4ee" stroke-width="1.75" stroke-linecap="square"/>
+  <path d="M6.5 14.5H12.5M6.5 19H12.5M6.5 23.5H10.5" stroke="#f7f4ee" stroke-width="1.75" stroke-linecap="square"/>
+  <rect x="19" y="13.5" width="6.5" height="3.2" rx="0.5" fill="#f7f4ee" fill-opacity="0.4"/>
+  <rect x="19" y="18.2" width="6.5" height="6.3" rx="0.5" fill="#f7f4ee"/>
+</svg></span>
+        <span>TakeHomeCalc</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="/">Calculators</a>
+        <a href="/compare/stripe-vs-paddle/">Comparisons</a>
+        <a href="/reverse-pricing/take-home-100/">Reverse Pricing</a>
+        <a href="/about/" aria-current="page">About</a>
+        <a href="/#pricing-kit" class="nav-kit-link">Pricing Kit ($7)</a>
+        <button type="button" id="theme-toggle" class="theme-btn" aria-label="Switch to dark theme" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.2 9.8A5.5 5.5 0 0 1 6.2 2.8a5.5 5.5 0 1 0 7 7Z"/></svg><span>Dark</span></button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    
+      <section class="page-head">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          <span>/</span>
+          <span>About</span>
+        </nav>
+        <h1>About TakeHomeCalc</h1>
+        <p>Fee formulas, rounding rules, and primary pricing documentation behind the 2026 calculators.</p>
+        <div class="page-meta">
+          <span>9 platforms</span>
+          <span>Verified Dec 2026</span>
+          <span>Static client-side math</span>
+        </div>
+      </section>
+
+      <section class="prose-section">
+        <article class="prose">
+          <h2>Why this reference exists</h2>
+          <p>
+            Comparing payment providers by headline percentage alone misses fixed per-order fees, international card surcharges, currency conversion spreads, and whether the provider handles VAT and US sales tax as a Merchant of Record. TakeHomeCalc puts those rules into one transparent ledger with step-by-step math and direct links to each provider's published pricing page.
+          </p>
+          <h2>Calculation rules</h2>
+          <ul>
+            <li><strong>Line-item cent rounding:</strong> Each active fee rule is computed as <code>gross * rate + fixed</code>, rounded to the nearest cent, and summed into total fees, effective percentage, monthly net, and annual fees.</li>
+            <li><strong>Reverse-pricing solver:</strong> Starting from <code>(targetNet + fixedFees) / (1 - percentageRate)</code>, the solver checks a +/- 10-cent window through the forward calculator so per-line rounding stays within $0.02 of your target net.</li>
+            <li><strong>Break-even crossover:</strong> On comparison pages, the break-even price solves where two linear fee schedules intersect, or notes when one provider costs less across every order size.</li>
+            <li><strong>Local execution:</strong> Every calculation, filter, sort, and CSV export runs inside your browser from static HTML and JavaScript.</li>
+          </ul>
+          <h2>Quick links</h2>
+          <p>
+            Open the <a href="/">main 9-platform ledger</a>, review <a href="/compare/lemon-squeezy-vs-paddle/">Lemon Squeezy vs Paddle</a> for 2027 migration planning, or read the <a href="/privacy/">Privacy Policy</a>.
+          </p>
+        </article>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <div>
+            <h2>Primary fee sources</h2>
+            <p>Official pricing pages used to verify the 2026 schedules.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="ledger-table">
+            <thead>
+              <tr>
+                <th>Platform</th>
+                <th>Published Base Rate</th>
+                <th>Model</th>
+                <th>Official Source</th>
+                <th>Verified</th>
+              </tr>
+            </thead>
+            <tbody>
+        <tr>
+          <td><a href="/calculators/stripe-fee-calculator/"><strong>Stripe</strong></a></td>
+          <td class="mono">2.9% + $0.30</td>
+          <td>Payment Processor</td>
+          <td><a href="https://stripe.com/pricing" target="_blank" rel="noopener noreferrer">Stripe Pricing</a></td>
+          <td class="mono">Dec 2026</td>
+        </tr>
+      
+        <tr>
+          <td><a href="/calculators/paypal-fee-calculator/"><strong>PayPal</strong></a></td>
+          <td class="mono">3.49% + $0.49</td>
+          <td>Payment Processor</td>
+          <td><a href="https://www.paypal.com/us/business/paypal-business-fees" target="_blank" rel="noopener noreferrer">PayPal Business Fees</a></td>
+          <td class="mono">Dec 2026</td>
+        </tr>
+      
+        <tr>
+          <td><a href="/calculators/gumroad-fee-calculator/"><strong>Gumroad</strong></a></td>
+          <td class="mono">10% + $0.50 (+ 2.9% + $0.30)</td>
+          <td>Merchant of Record</td>
+          <td><a href="https://gumroad.com/pricing" target="_blank" rel="noopener noreferrer">Gumroad Pricing</a></td>
+          <td class="mono">Dec 2026</td>
+        </tr>
+      
+        <tr>
+          <td><a href="/calculators/paddle-fee-calculator/"><strong>Paddle</strong></a></td>
+          <td class="mono">5.0% + $0.50</td>
+          <td>Merchant of Record</td>
+          <td><a href="https://www.paddle.com/pricing" target="_blank" rel="noopener noreferrer">Paddle Pricing</a></td>
+          <td class="mono">Dec 2026</td>
+        </tr>
+      
+        <tr>
+          <td><a href="/calculators/polar-fee-calculator/"><strong>Polar.sh</strong></a></td>
+          <td class="mono">4.0% + $0.40</td>
+          <td>Merchant of Record</td>
+          <td><a href="https://docs.polar.sh/merchant-of-record/fees" target="_blank" rel="noopener noreferrer">Polar Docs: Fees</a></td>
+          <td class="mono">Dec 2026</td>
+        </tr>
+      
+        <tr>
+          <td><a href="/calculators/lemonsqueezy-fee-calculator/"><strong>Lemon Squeezy</strong></a></td>
+          <td class="mono">5.0% + $0.50 (+ add-ons)</td>
+          <td>Merchant of Record</td>
+          <td><a href="https://www.lemonsqueezy.com/pricing" target="_blank" rel="noopener noreferrer">Lemon Squeezy Pricing</a></td>
+          <td class="mono">Dec 2026</td>
+        </tr>
+      
+        <tr>
+          <td><a href="/calculators/etsy-fee-calculator/"><strong>Etsy</strong></a></td>
+          <td class="mono">$0.20 + 6.5% + 3.0% + $0.25</td>
+          <td>Marketplace</td>
+          <td><a href="https://www.etsy.com/legal/fees/" target="_blank" rel="noopener noreferrer">Etsy Fees &amp; Payments Policy</a></td>
+          <td class="mono">Dec 2026</td>
+        </tr>
+      
+        <tr>
+          <td><a href="/calculators/upwork-fee-calculator/"><strong>Upwork</strong></a></td>
+          <td class="mono">10.0% flat</td>
+          <td>Freelance Marketplace</td>
+          <td><a href="https://www.upwork.com/pricing" target="_blank" rel="noopener noreferrer">Upwork Pricing</a></td>
+          <td class="mono">Dec 2026</td>
+        </tr>
+      
+        <tr>
+          <td><a href="/calculators/fiverr-fee-calculator/"><strong>Fiverr</strong></a></td>
+          <td class="mono">20.0% flat</td>
+          <td>Freelance Marketplace</td>
+          <td><a href="https://help.fiverr.com/hc/en-us/articles/360010559278-Payment-terms" target="_blank" rel="noopener noreferrer">Fiverr Payment Terms</a></td>
+          <td class="mono">Dec 2026</td>
+        </tr>
+      </tbody>
+          </table>
+        </div>
+      </section>
+
+      
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>Common questions</h2>
+          <p>Details on 2026 fee schedules, Merchant of Record tax handling, and reverse-pricing math.</p>
+        </div>
+      </div>
+      <div class="faq-list">
+        
+          <details class="faq-item" open>
+            <summary>How often are fee schedules verified?</summary>
+            <p>All 9 platform schedules are checked against official 2026 pricing documentation (last verified Dec 2026), including platform status changes such as Lemon Squeezy&#39;s March 31, 2027 wind-down.</p>
+          </details>
+        
+          <details class="faq-item">
+            <summary>How accurate is the Reverse Pricing solver?</summary>
+            <p>TakeHomeCalc solves the algebraic gross-up equation and checks surrounding one-cent increments so the forward-rounded net payout lands within $0.00 to $0.02 of your target.</p>
+          </details>
+        
+      </div>
+    </section>
+  
+    
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a class="brand" href="/" style="margin-bottom:10px">
+            <span class="brand-mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" fill="none">
+  <rect width="32" height="32" rx="4" fill="#164e35"/>
+  <path d="M6.5 9.5H25.5" stroke="#f7f4ee" stroke-width="2" stroke-linecap="square"/>
+  <path d="M15.5 9.5V24.5" stroke="#f7f4ee" stroke-width="1.75" stroke-linecap="square"/>
+  <path d="M6.5 14.5H12.5M6.5 19H12.5M6.5 23.5H10.5" stroke="#f7f4ee" stroke-width="1.75" stroke-linecap="square"/>
+  <rect x="19" y="13.5" width="6.5" height="3.2" rx="0.5" fill="#f7f4ee" fill-opacity="0.4"/>
+  <rect x="19" y="18.2" width="6.5" height="6.3" rx="0.5" fill="#f7f4ee"/>
+</svg></span>
+            <span>TakeHomeCalc</span>
+          </a>
+          <p>
+            Static 2026 platform fee, Merchant of Record, and reverse-pricing reference. All calculations run locally in your browser.
+          </p>
+          <ul style="margin-top:12px">
+            <li><a href="/about/">Methodology &amp; Sources</a></li>
+            <li><a href="/privacy/">Privacy Policy</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Platform Calculators</h3>
+          <ul><li><a href="/calculators/stripe-fee-calculator/">Stripe (2.9% + $0.30)</a></li><li><a href="/calculators/paypal-fee-calculator/">PayPal (3.49% + $0.49)</a></li><li><a href="/calculators/gumroad-fee-calculator/">Gumroad (10% + $0.50 (+ 2.9% + $0.30))</a></li><li><a href="/calculators/paddle-fee-calculator/">Paddle (5.0% + $0.50)</a></li><li><a href="/calculators/polar-fee-calculator/">Polar.sh (4.0% + $0.40)</a></li><li><a href="/calculators/lemonsqueezy-fee-calculator/">Lemon Squeezy (5.0% + $0.50 (+ add-ons))</a></li><li><a href="/calculators/etsy-fee-calculator/">Etsy ($0.20 + 6.5% + 3.0% + $0.25)</a></li><li><a href="/calculators/upwork-fee-calculator/">Upwork (10.0% flat)</a></li><li><a href="/calculators/fiverr-fee-calculator/">Fiverr (20.0% flat)</a></li></ul>
+        </div>
+        <div class="footer-col">
+          <h3>Comparisons &amp; Reverse Pricing</h3>
+          <ul>
+            <li><a href="/compare/lemon-squeezy-vs-paddle/">Lemon Squeezy vs Paddle</a></li><li><a href="/compare/lemon-squeezy-vs-polar/">Lemon Squeezy vs Polar.sh</a></li><li><a href="/compare/stripe-vs-paddle/">Stripe vs Paddle</a></li><li><a href="/compare/stripe-vs-paypal/">Stripe vs PayPal</a></li><li><a href="/compare/gumroad-vs-paddle/">Gumroad vs Paddle</a></li><li><a href="/compare/stripe-vs-upwork/">Stripe vs Upwork</a></li>
+            <li><a href="/reverse-pricing/take-home-100/">Reverse price: $100 net</a></li><li><a href="/reverse-pricing/take-home-500/">Reverse price: $500 net</a></li><li><a href="/reverse-pricing/take-home-1000/">Reverse price: $1,000 net</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 TakeHomeCalc. Schedules verified Dec 2026.</span>
+        <span>Planning estimates based on published USD rates; confirm contract pricing directly with each provider.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/assets/app.3e48142f.js" defer></script>
+</body>
+</html>
